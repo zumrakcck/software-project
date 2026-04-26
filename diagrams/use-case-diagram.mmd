@@ -1,0 +1,53 @@
+flowchart LR
+    PO[Pet Owner]
+    AD[Admin]
+
+    subgraph PCA[Pet Care Assistant]
+      UC1((Register / Login))
+      UC2((Validate User))
+      UC3((Add Pet))
+      UC4((View Pets))
+      UC5((Edit Pet Information))
+      UC6((Delete Pet))
+
+      UC7((Add Reminder))
+      UC8((View Reminders))
+      UC9((Edit Reminder))
+      UC10((Delete Reminder))
+
+      UC11((Track Daily Activities))
+      UC12((Chat with AI))
+      UC13((Validate Request))
+      UC14((Suggest Veterinarian))
+
+      UC15((Activate Premium))
+      UC16((Process Payment))
+      UC17((Show Payment Error))
+
+      UC18((Manage Users))
+      UC19((Manage Premium Status))
+      UC20((View Reports))
+    end
+
+    PO --> UC1
+    PO --> UC3
+    PO --> UC4
+    PO --> UC7
+    PO --> UC8
+    PO --> UC11
+    PO --> UC12
+    PO --> UC15
+
+    AD --> UC18
+    AD --> UC19
+    AD --> UC20
+
+    UC1 -. include .-> UC2
+    UC4 -. extend .-> UC5
+    UC4 -. extend .-> UC6
+    UC8 -. extend .-> UC9
+    UC8 -. extend .-> UC10
+    UC12 -. include .-> UC13
+    UC12 -. extend .-> UC14
+    UC15 -. include .-> UC16
+    UC15 -. extend .-> UC17

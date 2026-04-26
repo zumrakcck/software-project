@@ -1,0 +1,224 @@
+classDiagram
+direction LR
+
+%% =========================================================
+%% IDENTITY & ACCESS CONTEXT
+%% =========================================================
+class User {
+  <<Entity>>
+  +UUID id
+  +String fullName
+  +String email
+  +String passwordHash
+  +UserRole role
+  +AccountStatus status
+  +DateTime createdAt
+  +login(email, password) Token
+  +changePassword(oldPwd, newPwd) void
+  +deactivate() void
+}
+
+class PetOwner {
+  <<Entity>>
+}
+class Admin {
+  <<Entity>>
+}
+
+User <|-- PetOwner
+User <|-- Admin
+
+%% =========================================================
+%% PET MANAGEMENT CONTEXT
+%% =========================================================
+class Pet {
+  <<AggregateRoot>>
+  +UUID id
+  +UUID ownerId
+  +String name
+  +Species species
+  +String breed
+  +Date birthDate
+  +Decimal weightKg
+  +String medicalNotes
+  +updateProfile(name, breed, weightKg, medicalNotes) void
+}
+
+class Reminder {
+  <<Entity>>
+  +UUID id
+  +UUID petId
+  +ReminderType type
+  +String title
+  +DateTime remindAt
+  +ReminderStatus status
+  +reschedule(newDateTime) void
+  +markCompleted() void
+  +cancel() void
+}
+
+class ActivityLog {
+  <<Entity>>
+  +UUID id
+  +UUID petId
+  +ActivityType type
+  +Integer durationMin
+  +String note
+  +DateTime loggedAt
+}
+
+PetOwner "1" --> "0..*" Pet : owns
+Pet "1" --> "0..*" Reminder : has
+Pet "1" --> "0..*" ActivityLog : records
+
+%% =========================================================
+%% AI ASSISTANCE CONTEXT
+%% =========================================================
+class AIRequest {
+  <<Entity>>
+  +UUID id
+  +UUID ownerId
+  +String message
+  +RequestStatus status
+  +DateTime createdAt
+  +validate() bool
+}
+
+class AIResponse {
+  <<Entity>>
+  +UUID id
+  +UUID requestId
+  +String responseText
+  +Boolean vetSuggestionIncluded
+  +DateTime createdAt
+}
+
+class AIChatSession {
+  <<AggregateRoot>>
+  +UUID id
+  +UUID ownerId
+  +DateTime startedAt
+  +addMessage(text) void
+}
+
+class VeterinarianSuggestion {
+  <<ValueObject>>
+  +String clinicName
+  +String city
+  +String reason
+}
+
+PetOwner "1" --> "0..*" AIRequest : sends
+AIRequest "1" --> "1" AIResponse : produces
+AIChatSession "1" --> "0..*" AIRequest : contains
+AIResponse "0..1" --> "0..1" VeterinarianSuggestion : may include
+
+%% =========================================================
+%% SUBSCRIPTION & BILLING CONTEXT
+%% =========================================================
+class Subscription {
+  <<AggregateRoot>>
+  +UUID id
+  +UUID ownerId
+  +PlanType planType
+  +SubscriptionStatus status
+  +Date startDate
+  +Date endDate
+  +activate(startDate, endDate) void
+  +expire() void
+  +suspend() void
+}
+
+class Payment {
+  <<Entity>>
+  +UUID id
+  +UUID subscriptionId
+  +Decimal amount
+  +Currency currency
+  +PaymentMethod method
+  +PaymentStatus status
+  +String transactionRef
+  +DateTime createdAt
+  +DateTime paidAt
+  +markSuccess(transactionRef) void
+  +markFailed(errorCode) void
+}
+
+class PaymentError {
+  <<ValueObject>>
+  +String errorCode
+  +String message
+}
+
+PetOwner "1" --> "0..1" Subscription : has
+Subscription "1" --> "0..*" Payment : contains
+Payment "0..1" --> "0..1" PaymentError : failure detail
+
+%% =========================================================
+%% ADMINISTRATION & REPORTING CONTEXT
+%% =========================================================
+class Report {
+  <<Entity>>
+  +UUID id
+  +ReportType type
+  +DateTime generatedAt
+  +String generatedBy
+  +String contentUrl
+}
+
+Admin "1" --> "0..*" Report : views
+Admin ..> User : manages users
+Admin ..> Subscription : manages premium status
+
+%% =========================================================
+%% APPLICATION SERVICES (USE-CASE LAYER)
+%% =========================================================
+class AuthService {
+  <<ApplicationService>>
+  +register(cmd) User
+  +login(cmd) Token
+}
+
+class PetService {
+  <<ApplicationService>>
+  +addPet(cmd) Pet
+  +editPet(cmd) void
+  +listPets(ownerId) List~Pet~
+}
+
+class ReminderService {
+  <<ApplicationService>>
+  +addReminder(cmd) Reminder
+  +editReminder(cmd) void
+  +deleteReminder(reminderId) void
+  +listReminders(ownerId) List~Reminder~
+}
+
+class AIService {
+  <<ApplicationService>>
+  +validateRequest(cmd) bool
+  +processChat(cmd) AIResponse
+  +suggestVeterinarian(cmd) VeterinarianSuggestion
+}
+
+class BillingService {
+  <<ApplicationService>>
+  +activatePremium(cmd) Subscription
+  +processPayment(cmd) Payment
+}
+
+class AdminService {
+  <<ApplicationService>>
+  +manageUsers(cmd) void
+  +managePremiumStatus(cmd) void
+  +viewReports(query) List~Report~
+}
+
+AuthService ..> User
+PetService ..> Pet
+ReminderService ..> Reminder
+AIService ..> AIRequest
+AIService ..> AIResponse
+BillingService ..> Subscription
+BillingService ..> Payment
+AdminService ..> Report

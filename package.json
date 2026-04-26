@@ -1,0 +1,14 @@
+{
+  "name": "software-project",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "one-click": "node scripts/dev-one-click.mjs",
+    "dev": "node scripts/dev-one-click.mjs",
+    "setup": "node scripts/dev-one-click.mjs --setup-only",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^11.12.0"
+  }
+}

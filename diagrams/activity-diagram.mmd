@@ -1,0 +1,127 @@
+%% Pet Care Assistant — Activity Diagram (Mermaid flowchart / activity style)
+%% Export: npx @mermaid-js/mermaid-cli -i activity-diagram.mmd -o jpeg/activity-diagram.png
+
+flowchart TB
+  subgraph owner["Pet Owner"]
+    S([Start])
+    A0[Open app]
+    A1{New user?}
+    A2[Register — submit form]
+    A3[Login — email and password]
+    A4[View dashboard]
+    A5{Pet selected?}
+    A6[Select pet]
+    A7[View pet context]
+    A8{Action}
+    A9[Pet CRUD]
+    A10[Reminder CRUD for pet]
+    A11[Toggle daily activity]
+    A12[Tracker CRUD]
+    A13[Album photo CRUD]
+    A14[Nearby Help — allow location]
+    A15[Profile — edit name]
+    A16[Premium — mock pay or cancel]
+    A17[Chatbot]
+    A18[Logout]
+    E([End])
+  end
+
+  subgraph system["System"]
+    B1{Registration valid?}
+    B2[Show validation errors]
+    B3[Create account]
+    B4{Credentials valid?}
+    B5[Reject login]
+    B6[Load pets and reminders]
+    B7[Persist data]
+    B8[Toggle activity for date]
+    B9[Save tracker or album in ActivityLog]
+    B10[Places API — vets and shops]
+    B11[Update user profile]
+    B12{Payment amount OK?}
+    B13[Set premium true]
+    B14[Set premium false]
+    B15{User premium?}
+    B16[Block chat — upgrade prompt]
+    B17[OpenAI chat — save AIRequest]
+  end
+
+  subgraph admin["Admin"]
+    C1[Admin panel]
+    C2[Users list — search filter]
+    C3[Toggle user premium]
+    C4[View reports]
+    C5[Logout]
+  end
+
+  S --> A0
+  A0 --> A1
+  A1 -->|Yes| A2
+  A2 --> B1
+  B1 -->|No| B2
+  B2 --> A2
+  B1 -->|Yes| B3
+  B3 --> A3
+  A1 -->|No| A3
+  A3 --> B4
+  B4 -->|No| B5
+  B5 --> A3
+  B4 -->|Yes — Pet Owner| B6
+  B4 -->|Yes — Admin| C1
+  B6 --> A4
+  A4 --> A5
+  A5 -->|No| A8
+  A5 -->|Yes| A6
+  A6 --> A7
+  A7 --> A8
+
+  A8 -->|Pets| A9
+  A9 --> B7
+  B7 --> A8
+
+  A8 -->|Reminders| A10
+  A10 --> B7
+  B7 --> A8
+
+  A8 -->|Daily activity| A11
+  A11 --> B8
+  B8 --> A8
+
+  A8 -->|Tracker| A12
+  A12 --> B9
+  B9 --> A8
+  A8 -->|Album| A13
+  A13 --> B9
+
+  A8 -->|Nearby| A14
+  A14 --> B10
+  B10 --> A8
+
+  A8 -->|Profile| A15
+  A15 --> B11
+  B11 --> A8
+  A8 -->|Premium| A16
+  A16 --> B12
+  B12 -->|Success| B13
+  B12 -->|Fail / Cancel| B14
+  B13 --> A8
+  B14 --> A8
+
+  A8 -->|Chat| A17
+  A17 --> B15
+  B15 -->|No| B16
+  B16 --> A8
+  B15 -->|Yes| B17
+  B17 --> A8
+
+  A8 -->|Logout| A18
+  A18 --> E
+
+  C1 --> C2
+  C2 --> C3
+  C3 --> B7
+  B7 --> C2
+  C2 --> C4
+  C4 --> C2
+  C2 --> C5
+  C5 --> E

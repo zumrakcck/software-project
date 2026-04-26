@@ -1,0 +1,112 @@
+erDiagram
+    USERS {
+      uuid id PK
+      string full_name
+      string email UK
+      string password_hash
+      string role
+      string account_status
+      datetime created_at
+    }
+
+    PETS {
+      uuid id PK
+      uuid owner_id FK
+      string name
+      string species
+      string breed
+      date birth_date
+      decimal weight_kg
+      text medical_notes
+      datetime created_at
+    }
+
+    REMINDERS {
+      uuid id PK
+      uuid pet_id FK
+      string type
+      string title
+      datetime remind_at
+      string status
+      datetime created_at
+    }
+
+    ACTIVITY_LOGS {
+      uuid id PK
+      uuid pet_id FK
+      string activity_type
+      int duration_min
+      text note
+      datetime logged_at
+    }
+
+    AI_CHAT_SESSIONS {
+      uuid id PK
+      uuid owner_id FK
+      datetime started_at
+    }
+
+    AI_REQUESTS {
+      uuid id PK
+      uuid session_id FK
+      uuid owner_id FK
+      text message
+      string request_status
+      datetime created_at
+    }
+
+    AI_RESPONSES {
+      uuid id PK
+      uuid request_id FK
+      text response_text
+      bool vet_suggestion_included
+      string clinic_name
+      string clinic_city
+      text suggestion_reason
+      datetime created_at
+    }
+
+    SUBSCRIPTIONS {
+      uuid id PK
+      uuid owner_id FK
+      string plan_type
+      string subscription_status
+      date start_date
+      date end_date
+      datetime created_at
+    }
+
+    PAYMENTS {
+      uuid id PK
+      uuid subscription_id FK
+      decimal amount
+      string currency
+      string payment_method
+      string payment_status
+      string transaction_ref
+      string error_code
+      string error_message
+      datetime created_at
+      datetime paid_at
+    }
+
+    REPORTS {
+      uuid id PK
+      uuid admin_id FK
+      string report_type
+      string content_url
+      datetime generated_at
+    }
+
+    USERS ||--o{ PETS : owns
+    PETS ||--o{ REMINDERS : has
+    PETS ||--o{ ACTIVITY_LOGS : tracks
+
+    USERS ||--o{ AI_CHAT_SESSIONS : starts
+    AI_CHAT_SESSIONS ||--o{ AI_REQUESTS : contains
+    AI_REQUESTS ||--|| AI_RESPONSES : returns
+
+    USERS ||--o| SUBSCRIPTIONS : has
+    SUBSCRIPTIONS ||--o{ PAYMENTS : records
+
+    USERS ||--o{ REPORTS : generated_by

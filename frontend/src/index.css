@@ -1,0 +1,33 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%, #dbeafe 0%, transparent 38%),
+    radial-gradient(circle at 90% 20%, #fde68a 0%, transparent 35%),
+    radial-gradient(circle at 20% 90%, #ddd6fe 0%, transparent 36%),
+    linear-gradient(135deg, #f8fafc, #eef2ff);
+  color: #0f172a;
+  min-height: 100vh;
+  transition: background 240ms ease, color 240ms ease;
+}
+
+[data-theme='dark'] body {
+  background:
+    radial-gradient(circle at 12% 10%, #1e1b4b 0%, transparent 35%),
+    radial-gradient(circle at 88% 18%, #0e7490 0%, transparent 30%),
+    radial-gradient(circle at 18% 90%, #312e81 0%, transparent 34%),
+    linear-gradient(135deg, #020617, #0f172a);
+}
+
+h1,
+h2 {
+  margin: 0 0 8px;
+}
+
+#root {
+  isolation: isolate;
+}

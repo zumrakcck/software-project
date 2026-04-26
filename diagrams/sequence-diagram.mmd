@@ -1,0 +1,60 @@
+sequenceDiagram
+    autonumber
+    actor PetOwner
+    participant WebUI as Web Application
+    participant AuthService
+    participant PetService
+    participant ReminderService
+    participant AIService
+    participant BillingService
+    participant PaymentGateway
+    participant AdminPanel
+    participant ReportService
+    participant DB as Database
+
+    PetOwner->>WebUI: Login(email, password)
+    WebUI->>AuthService: validateUser(credentials)
+    AuthService->>DB: getUserByEmail(email)
+    DB-->>AuthService: userRecord
+    AuthService-->>WebUI: authToken
+
+    PetOwner->>WebUI: Add/Edit Pet
+    WebUI->>PetService: savePet(petData)
+    PetService->>DB: insert/update pet
+    DB-->>PetService: success
+    PetService-->>WebUI: petSaved
+
+    PetOwner->>WebUI: Add Reminder
+    WebUI->>ReminderService: createReminder(reminderData)
+    ReminderService->>DB: insert reminder
+    DB-->>ReminderService: success
+    ReminderService-->>WebUI: reminderCreated
+
+    PetOwner->>WebUI: Chat with AI(message)
+    WebUI->>AIService: validateRequest(message)
+    alt Invalid AI request
+        AIService-->>WebUI: validationError
+        WebUI-->>PetOwner: Show error message
+    else Valid AI request
+        AIService->>DB: save AI request
+        AIService-->>WebUI: AI response (+optional vet suggestion)
+        WebUI-->>PetOwner: Display response
+    end
+
+    PetOwner->>WebUI: Activate Premium(plan)
+    WebUI->>BillingService: activatePremium(ownerId, plan)
+    BillingService->>PaymentGateway: processPayment(amount, method)
+    alt Payment failed
+        PaymentGateway-->>BillingService: failed(errorCode)
+        BillingService->>DB: save payment failed
+        BillingService-->>WebUI: Show payment error
+    else Payment succeeded
+        PaymentGateway-->>BillingService: success(transactionRef)
+        BillingService->>DB: save payment + activate subscription
+        BillingService-->>WebUI: Premium activated
+    end
+
+    AdminPanel->>ReportService: View Reports
+    ReportService->>DB: fetch report data
+    DB-->>ReportService: report data
+    ReportService-->>AdminPanel: report list

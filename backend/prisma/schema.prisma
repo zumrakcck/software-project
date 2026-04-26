@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PET_OWNER
+  ADMIN
+}
+
+enum ReminderStatus {
+  ACTIVE
+  DONE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id           String         @id @default(uuid())
+  fullName     String
+  email        String         @unique
+  passwordHash String
+  role         Role           @default(PET_OWNER)
+  premium      Boolean        @default(false)
+  createdAt    DateTime       @default(now())
+  pets         Pet[]
+  aiRequests   AIRequest[]
+  payments     Payment[]
+}
+
+model Pet {
+  id          String      @id @default(uuid())
+  ownerId     String
+  name        String
+  species     String
+  breed       String
+  imageUrl    String?
+  weightKg    Float?
+  owner       User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  reminders   Reminder[]
+  activities  ActivityLog[]
+  createdAt   DateTime    @default(now())
+}
+
+model Reminder {
+  id        String         @id @default(uuid())
+  petId     String
+  title     String
+  remindAt  DateTime
+  status    ReminderStatus @default(ACTIVE)
+  pet       Pet            @relation(fields: [petId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  petId       String
+  type        String
+  durationMin Int
+  note        String?
+  loggedAt    DateTime @default(now())
+  pet         Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+}
+
+model AIRequest {
+  id         String   @id @default(uuid())
+  ownerId    String
+  message    String
+  response   String
+  suggestVet Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id        String        @id @default(uuid())
+  ownerId   String
+  amount    Float
+  status    PaymentStatus
+  createdAt DateTime      @default(now())
+  owner     User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
